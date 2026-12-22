@@ -1,0 +1,14 @@
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+
+import View from '@/views/Bookings';
+
+export const metadata: Metadata = { title: 'Bookings' };
+
+export default function Page() {
+  return (
+    <Suspense>
+      <View />
+    </Suspense>
+  );
+}
