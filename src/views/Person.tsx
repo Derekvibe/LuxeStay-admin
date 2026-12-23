@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, KeyRound, Mail, Phone } from 'lucide-react';
+import { ArrowLeft, KeyRound, Mail, Phone, UserMinus, UserPlus } from 'lucide-react';
 import { api, json } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, titleCase } from '@/lib/format';
@@ -15,6 +15,7 @@ import { useBranch } from '@/contexts/BranchContext';
 import { useToast } from '@/hooks/use-toast';
 import { OnDutyDot, Pill } from '@/components/StatusBadge';
 import { DutyPicker, DutyPills, TempPasswordNotice, hours } from '@/components/team/shared';
+import { RemovePersonDialog, RestorePersonDialog } from '@/components/team/RemoveRestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -136,6 +137,9 @@ const Person = () => {
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [tempPassword, setTempPassword] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const { user: me, isOwner } = useAuth();
   const { data, isLoading, error } = useQuery({
     queryKey: ['admin-user', id],
     queryFn: () => api<Detail>(`/api/admin/users/${id}`),
@@ -182,10 +186,18 @@ const Person = () => {
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {u.role === 'STAFF' && <DutyPills duties={u.duties} />}
-            {!u.isActive ? <Pill tone="bad">Disabled</Pill> : u.mustChangePassword ? <Pill tone="warn">Hasn’t set a password yet</Pill> : null}
+            {u.removedAt ? <Pill tone="neutral">Removed {formatDateTime(u.removedAt)}</Pill> : !u.isActive ? <Pill tone="bad">Disabled</Pill> : u.mustChangePassword ? <Pill tone="warn">Hasn’t set a password yet</Pill> : null}
             <OnDutyDot onDuty={!!openShift} />
           </div>
         </div>
+        {u.removedAt ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {u.removedReason && <p className="text-sm text-muted-foreground">Reason: {u.removedReason}</p>}
+            <Button className="gap-2" onClick={() => setRestoring(true)}>
+              <UserPlus className="h-4 w-4" /> Restore to team
+            </Button>
+          </div>
+        ) : (
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => setEditing(true)}>Edit</Button>
           <Button
@@ -209,8 +221,17 @@ const Person = () => {
               aria-label="Account enabled"
             />
           </label>
+          {(u.role === 'STAFF' || (u.role === 'MANAGER' && isOwner)) && u.id !== me?.id && (
+            <Button variant="outline" className="gap-2 text-destructive hover:text-destructive" onClick={() => setRemoving(true)}>
+              <UserMinus className="h-4 w-4" /> Remove from team
+            </Button>
+          )}
         </div>
+        )}
       </div>
+
+      {removing && <RemovePersonDialog person={u} onClose={() => setRemoving(false)} />}
+      {restoring && <RestorePersonDialog person={u} onClose={() => setRestoring(false)} />}
 
       {tempPassword && (
         <div className="mb-6">

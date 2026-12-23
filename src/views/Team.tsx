@@ -18,6 +18,7 @@ import { PageHeader } from '@/components/AdminLayout';
 import { OnDutyDot, Pill } from '@/components/StatusBadge';
 import { DutyPicker, DutyPills, PerformanceTable, TempPasswordNotice, hours } from '@/components/team/shared';
 import { Pager } from '@/components/Pager';
+import { Directory } from '@/components/team/Directory';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -61,6 +62,7 @@ function NewPersonDialog({ role, onClose }: { role: NewRole; onClose: () => void
     onSuccess: (r) => {
       setCreated({ name: r.user.name, password: r.temporaryPassword });
       qc.invalidateQueries({ queryKey: ['admin-users'] });
+      qc.invalidateQueries({ queryKey: ['admin-directory'] });
       qc.invalidateQueries({ queryKey: ['admin-performance'] });
     },
     onError: (e) => toast({ title: 'Could not create the account', description: errorMessage(e), variant: 'destructive' }),
@@ -256,6 +258,7 @@ function OnDuty() {
       toast({ title: 'Shift ended' });
       qc.invalidateQueries({ queryKey: ['admin-on-duty'] });
       qc.invalidateQueries({ queryKey: ['admin-users'] });
+      qc.invalidateQueries({ queryKey: ['admin-directory'] });
       qc.invalidateQueries({ queryKey: ['stats'] });
     },
     onError: (e) => toast({ title: 'Could not end shift', description: errorMessage(e), variant: 'destructive' }),
@@ -358,7 +361,7 @@ function Performance() {
   );
 }
 
-const TABS = ['staff', 'duty', 'performance', 'managers'] as const;
+const TABS = ['staff', 'directory', 'duty', 'performance', 'managers'] as const;
 
 const Team = () => {
   const { isOwner } = useAuth();
@@ -388,11 +391,13 @@ const Team = () => {
       <Tabs value={tab} onValueChange={(v) => setParams(v === 'staff' ? {} : { tab: v })}>
         <TabsList className="mb-5 flex-wrap">
           <TabsTrigger value="staff">Staff</TabsTrigger>
+          <TabsTrigger value="directory">{isOwner ? 'By branch' : 'Directory'}</TabsTrigger>
           <TabsTrigger value="duty">On duty</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           {isOwner && <TabsTrigger value="managers">Managers</TabsTrigger>}
         </TabsList>
         <TabsContent value="staff"><PeopleList role="STAFF" /></TabsContent>
+        <TabsContent value="directory"><Directory /></TabsContent>
         <TabsContent value="duty"><OnDuty /></TabsContent>
         <TabsContent value="performance"><Performance /></TabsContent>
         {isOwner && <TabsContent value="managers"><PeopleList role="MANAGER" /></TabsContent>}
