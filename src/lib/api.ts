@@ -100,6 +100,26 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) });
 
+/** Download a file the API generates (e.g. a CSV export) and save it in the browser. */
+export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+  let res = await rawRequest(path);
+  if (res.status === 401) {
+    const session = await refreshSession();
+    if (session) res = await rawRequest(path);
+  }
+  if (!res.ok) await parseResponse(res); // throws with the API's message
+  const blob = await res.blob();
+  const match = /filename="?([^";]+)"?/i.exec(res.headers.get('Content-Disposition') ?? '');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = match?.[1] ?? fallbackName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 export async function authRequest(path: string, body: unknown): Promise<SessionResponse> {
   const res = await rawRequest(path, { method: 'POST', body: JSON.stringify(body) }, false);
   const data = await parseResponse<SessionResponse>(res);

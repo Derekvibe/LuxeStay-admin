@@ -9,10 +9,12 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 import { previewUrl } from '@/lib/images';
+import { compressImage } from '@/lib/compressImage';
 
 /**
- * Uploads an image and reports the stored server path. The server checks the
- * real file type, so only JPEG / PNG / WebP up to 5 MB get through.
+ * Uploads an image and reports the stored server path. Large photos are
+ * resized in the browser first; the server checks the real file type, so only
+ * JPEG / PNG / WebP up to 5 MB (after resizing) get through.
  */
 export function ImageUpload({
   value,
@@ -36,13 +38,19 @@ export function ImageUpload({
 
   const pick = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ title: 'Image too large', description: 'Please choose an image under 5 MB.', variant: 'destructive' });
+    // Big phone photos are fine: they are shrunk in the browser before upload.
+    if (file.size > 40 * 1024 * 1024) {
+      toast({ title: 'Image too large', description: 'Please choose an image under 40 MB.', variant: 'destructive' });
       return;
     }
     setBusy(true);
     try {
-      onChange(await uploadImage(file));
+      const small = await compressImage(file);
+      if (small.size > 5 * 1024 * 1024) {
+        toast({ title: 'Image too large', description: 'This image is still over 5 MB after resizing. Try a JPEG photo instead.', variant: 'destructive' });
+        return;
+      }
+      onChange(await uploadImage(small));
     } catch (err) {
       toast({ title: 'Upload failed', description: errorMessage(err), variant: 'destructive' });
     } finally {

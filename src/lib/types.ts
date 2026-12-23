@@ -294,11 +294,53 @@ export interface MenuCategory {
 
 export interface AdminUser extends User {
   isActive: boolean;
+  /** Set when they no longer work here (kept for history, can be restored). */
+  removedAt: string | null;
+  removedReason: string | null;
   createdAt: string;
   lastLoginAt: string | null;
   bookingCount: number;
   onDuty: boolean;
   shiftStartedAt: string | null;
+}
+
+export type DirectoryStatus = 'ACTIVE' | 'NOT_SET_UP' | 'DISABLED' | 'REMOVED';
+
+export interface DirectoryPerson {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: 'STAFF' | 'MANAGER';
+  branchId: string | null;
+  duties: Duty[];
+  jobTitle: string | null;
+  status: DirectoryStatus;
+  onDuty: boolean;
+  shiftStartedAt: string | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+  removedAt: string | null;
+  removedReason: string | null;
+}
+
+export interface DirectoryCounts {
+  staff: number;
+  active: number;
+  notSetUp: number;
+  disabled: number;
+  onDuty: number;
+  removed: number;
+}
+
+export interface StaffDirectory {
+  branches: {
+    branch: { id: string; name: string; city: string | null; isActive: boolean; slug: string };
+    managers: DirectoryPerson[];
+    staff: DirectoryPerson[];
+    counts: DirectoryCounts & { byDuty: Record<Duty, number> };
+  }[];
+  totals: DirectoryCounts & { branches: number; managers: number };
 }
 
 export interface MonthlyRevenue {
