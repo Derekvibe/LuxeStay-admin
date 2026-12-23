@@ -238,6 +238,7 @@ const Person = () => {
                   </>
                 )}
                 {(u.duties.includes('HOUSEKEEPING') || p.roomsCleaned > 0) && <Stat label="Rooms cleaned" value={p.roomsCleaned} />}
+                {(u.duties.includes('HOST') || p.partiesSeated > 0) && <Stat label="Lounge parties seated" value={p.partiesSeated} />}
               </CardContent>
             </Card>
           )}

@@ -62,6 +62,7 @@ const StaffStats = () => {
           {has('KITCHEN') && <Tile label="Orders cooked" value={p.ordersPrepared} hint={p.avgPrepMinutes !== null ? `avg ${p.avgPrepMinutes} min to ready` : undefined} />}
           {has('RECEPTION') && <Tile label="Check-ins / check-outs" value={`${p.checkIns} / ${p.checkOuts}`} hint={`${p.paymentsTaken} payments taken`} />}
           {has('HOUSEKEEPING') && <Tile label="Rooms cleaned" value={p.roomsCleaned} />}
+          {has('HOST') && <Tile label="Lounge parties seated" value={p.partiesSeated} hint={`${p.paymentsTaken} payments taken`} />}
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">No numbers yet.</p>

@@ -1,17 +1,19 @@
 export type Role = 'GUEST' | 'STAFF' | 'MANAGER' | 'OWNER';
-export type Duty = 'RECEPTION' | 'ROOM_SERVICE' | 'KITCHEN' | 'HOUSEKEEPING';
+export type Duty = 'RECEPTION' | 'ROOM_SERVICE' | 'KITCHEN' | 'HOUSEKEEPING' | 'HOST';
 
 export const DUTY_LABELS: Record<Duty, string> = {
   RECEPTION: 'Front desk',
   ROOM_SERVICE: 'Room service',
   KITCHEN: 'Kitchen',
   HOUSEKEEPING: 'Housekeeping',
+  HOST: 'Lounge host',
 };
 export const DUTY_HELP: Record<Duty, string> = {
   RECEPTION: 'Arrivals, check-in and check-out, payments at the desk, order alerts',
   ROOM_SERVICE: 'Takes room-service orders to guests ("I\'ll take it")',
   KITCHEN: 'Prepares orders, marks dishes sold out',
   HOUSEKEEPING: 'Sees which rooms need cleaning and marks them clean',
+  HOST: 'Lounge reservations and walk-ins, seats parties, takes table payments',
 };
 export const ALL_DUTIES = Object.keys(DUTY_LABELS) as Duty[];
 
@@ -24,6 +26,12 @@ export interface BranchSummary {
 }
 
 export interface Branch extends BranchSummary {
+  /** ISO country code, e.g. "NG". */
+  country: string | null;
+  countryName: string | null;
+  state: string | null;
+  /** "Lekki, Lagos, Nigeria" (whatever parts are set). */
+  location: string | null;
   description: string | null;
   heroImageUrl: string | null;
   heroImagePath: string | null;
@@ -37,6 +45,8 @@ export interface Branch extends BranchSummary {
   roomServiceEnabled: boolean;
   isActive: boolean;
   sortOrder: number;
+  /** Public settings only: the branch has lounge spaces guests can reserve. */
+  hasLounge?: boolean;
   staffCount?: number;
   managerCount?: number;
   roomCount?: number;
@@ -139,9 +149,10 @@ export type PaymentStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | '
 export interface Payment {
   id: string;
   reference: string;
-  purpose: 'BOOKING' | 'ORDER';
+  purpose: 'BOOKING' | 'ORDER' | 'RESERVATION';
   bookingId: string | null;
   orderId: string | null;
+  reservationId?: string | null;
   amount: number;
   currency: string;
   provider: string;
@@ -188,9 +199,14 @@ export interface Order {
   alert: boolean;
   /** Staff board only: claimed by me. */
   mine?: boolean;
-  bookingId: string;
+  bookingId: string | null;
+  reservationId: string | null;
+  /** Room service goes to a ROOM; dine-in goes to a lounge TABLE. */
+  destination: 'ROOM' | 'TABLE';
+  table?: { reservationReference: string; label: string | null; spaceName: string | null };
+  placedBy?: Person | null;
   status: OrderStatus;
-  paymentMethod: 'ONLINE' | 'ROOM_CHARGE';
+  paymentMethod: 'ONLINE' | 'ROOM_CHARGE' | 'TABLE_BILL';
   paymentState?: PaymentState;
   subtotal: number;
   total: number;
@@ -200,7 +216,7 @@ export interface Order {
   updatedAt: string;
   roomNumber: string | null;
   items: { id: string; name: string; unitPrice: number; quantity: number; lineTotal: number }[];
-  guest?: { id: string; name: string; phone?: string | null };
+  guest?: { id: string | null; name: string; phone?: string | null };
   bookingReference?: string;
   roomType?: string | null;
 }
@@ -304,6 +320,10 @@ export interface Stats {
     outOfService: number;
     refundsDue: number;
     staffOnDuty: number;
+    loungeReservations: number;
+    loungeGuests: number;
+    loungeRequests: number;
+    loungeSeated: number;
   };
   bookingsByStatus: Record<BookingStatus, number>;
   recentBookings: Booking[];
@@ -346,6 +366,7 @@ export interface StaffPerformance {
   checkOuts: number;
   paymentsTaken: number;
   roomsCleaned: number;
+  partiesSeated: number;
   lastActiveAt: string | null;
 }
 
@@ -358,7 +379,8 @@ export interface BranchReport {
   bookings: number;
   nightsSold: number;
   averageNightlyRate: number;
-  collected: { rooms: number; dining: number; total: number };
+  collected: { rooms: number; dining: number; lounge: number; total: number };
+  lounge: { reservations: number; guests: number; noShows: number };
   refunded: number;
   refundsDue: number;
   ordersDelivered: number;
@@ -376,4 +398,112 @@ export interface AuditLog {
   createdAt: string;
   actor: { id: string; name: string; email: string; role: Role } | null;
   branch: { id: string; name: string } | null;
+}
+
+// ---------------------------------------------------------------------------
+// Lounge
+// ---------------------------------------------------------------------------
+
+export type SpaceKind = 'TABLES' | 'PRIVATE';
+export type SpacePricing = 'FREE' | 'DEPOSIT' | 'HIRE_FEE';
+
+export interface LoungeSpace {
+  id: string;
+  branchId: string;
+  branch?: BranchSummary;
+  currency?: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  imagePath: string | null;
+  kind: SpaceKind;
+  capacity: number;
+  minPartySize: number;
+  maxPartySize: number;
+  openingTime: string;
+  closingTime: string;
+  slotMinutes: number;
+  durationMinutes: number;
+  pricing: SpacePricing;
+  /** Deposit per person, or the hire fee. */
+  price: number;
+  terms: string | null;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export type ReservationStatus =
+  | 'REQUESTED'
+  | 'PENDING_PAYMENT'
+  | 'CONFIRMED'
+  | 'SEATED'
+  | 'COMPLETED'
+  | 'NO_SHOW'
+  | 'CANCELLED'
+  | 'DECLINED';
+
+export interface ReservationBill {
+  hireFee: number;
+  dining: number;
+  charges: number;
+  paid: number;
+  refunded: number;
+  /** Still to pay (never negative). */
+  balance: number;
+  /** Deposit left over after the bill. */
+  credit: number;
+  /** Deposit / hire fee still due before the table is held. */
+  upfrontDue: number;
+}
+
+export interface Reservation {
+  id: string;
+  reference: string;
+  branchId?: string;
+  spaceId?: string;
+  userId?: string | null;
+  guestName: string;
+  guestPhone?: string | null;
+  guestEmail?: string | null;
+  date?: string;
+  time: string;
+  endTime?: string;
+  startsAt?: string;
+  endsAt?: string;
+  partySize: number;
+  kind?: SpaceKind;
+  pricing?: SpacePricing;
+  depositAmount?: number;
+  hireFee?: number;
+  currency?: string;
+  status: ReservationStatus;
+  source?: 'ONLINE' | 'STAFF';
+  occasion: string | null;
+  notes: string | null;
+  tableLabel: string | null;
+  holdExpiresAt?: string | null;
+  approvedAt?: string | null;
+  seatedAt?: string | null;
+  completedAt?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  createdAt?: string;
+  space?: { id: string; slug: string; name: string; kind: SpaceKind; terms: string | null };
+  branch?: BranchSummary & { phone: string | null; address: string | null };
+  bill?: ReservationBill;
+  paymentState?: PaymentState;
+  payments?: Payment[];
+  orders?: Order[];
+}
+
+/* ---------- places (branch locations) ---------- */
+
+export interface Country {
+  code: string;
+  name: string;
+  currency: string;
+  timezones: string[];
+  /** We list its states; otherwise they're typed. */
+  hasStates: boolean;
 }

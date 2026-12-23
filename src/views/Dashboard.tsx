@@ -13,6 +13,7 @@ import {
   Sparkles,
   Users,
   Wrench,
+  Wine,
 } from 'lucide-react';
 import { api, formatMoney } from '@/lib/api';
 import { formatDate, formatTime } from '@/lib/format';
@@ -149,7 +150,7 @@ const Dashboard = () => {
                 <span className="font-semibold">
                   {data.today.refundsDue} paid {data.today.refundsDue === 1 ? 'payment is' : 'payments are'}
                 </span>{' '}
-                attached to cancelled bookings or orders. Check whether a refund is due.{' '}
+                attached to cancelled bookings, orders or lounge reservations. Check whether a refund is due.{' '}
                 <Link href="/bookings?status=CANCELLED" className="font-medium underline underline-offset-4">
                   Review cancelled bookings
                 </Link>
@@ -168,7 +169,7 @@ const Dashboard = () => {
               to="/front-desk"
             />
             <Tile label="Staff on duty" value={data.today.staffOnDuty} hint={`${data.totals.staff} active staff`} icon={Users} to="/team?tab=duty" />
-            <Tile label="Open room-service orders" value={data.today.openOrders} icon={ClipboardList} to="/orders" />
+            <Tile label="Open orders" value={data.today.openOrders} hint="Room service and lounge tables" icon={ClipboardList} to="/orders" />
             <Tile
               label="Orders nobody has taken"
               value={data.today.orderAlerts}
@@ -179,6 +180,21 @@ const Dashboard = () => {
             />
             <Tile label="Rooms to clean" value={data.today.dirtyRooms} icon={Sparkles} to="/front-desk?filter=dirty" />
             <Tile label="Out of service" value={data.today.outOfService} hint={`${data.totals.rooms} rooms in total`} icon={Wrench} to="/front-desk?filter=out" />
+            <Tile
+              label="Lounge reservations today"
+              value={data.today.loungeReservations}
+              hint={`${data.today.loungeGuests} ${data.today.loungeGuests === 1 ? 'guest' : 'guests'} expected · ${data.today.loungeSeated} tables seated now`}
+              icon={Wine}
+              to="/lounge?view=today"
+            />
+            <Tile
+              label="Private hire requests"
+              value={data.today.loungeRequests}
+              hint="Waiting for a manager to approve"
+              icon={Wine}
+              to="/lounge?view=requests"
+              alert={data.today.loungeRequests > 0}
+            />
           </section>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">

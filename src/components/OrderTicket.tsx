@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BellRing, Clock, DoorOpen, Hand } from 'lucide-react';
+import { BellRing, Clock, DoorOpen, Hand, Wine } from 'lucide-react';
 import { formatMoney } from '@/lib/api';
 import type { Order } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,19 @@ import { cn } from '@/lib/utils';
 
 const waited = (m: number) => (m < 1 ? 'just now' : m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${m % 60}m`);
 
-/** One room-service ticket. Actions are passed in by the board that shows it. */
+/** Where an order goes: "Room 204", or "Table T4 · The Lounge" for dine-in. */
+export const orderPlace = (o: Order) =>
+  o.destination === 'TABLE'
+    ? `Table ${o.table?.label ?? '—'}${o.table?.spaceName ? ` · ${o.table.spaceName}` : ''}`
+    : `Room ${o.roomNumber ?? '—'}`;
+
+const PAID_HOW: Record<Order['paymentMethod'], string> = {
+  ROOM_CHARGE: 'Charge to room',
+  TABLE_BILL: 'On the table bill',
+  ONLINE: 'Paid online',
+};
+
+/** One order ticket (room service or a lounge table). Actions are passed in by the board that shows it. */
 export function OrderTicket({ order, children, showMoney = true }: { order: Order; children?: React.ReactNode; showMoney?: boolean }) {
   return (
     <Card className={cn(order.alert && 'border-amber-400 dark:border-amber-700', order.mine && 'border-primary')}>
@@ -21,8 +33,12 @@ export function OrderTicket({ order, children, showMoney = true }: { order: Orde
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="flex items-center gap-1.5 text-lg font-semibold">
-              <DoorOpen className="h-4 w-4 text-muted-foreground" aria-hidden />
-              Room {order.roomNumber ?? '—'}
+              {order.destination === 'TABLE' ? (
+                <Wine className="h-4 w-4 text-muted-foreground" aria-hidden />
+              ) : (
+                <DoorOpen className="h-4 w-4 text-muted-foreground" aria-hidden />
+              )}
+              {orderPlace(order)}
             </p>
             <p className="text-xs text-muted-foreground">
               {order.guest?.name} · <span className="font-mono">{order.reference}</span>
@@ -45,10 +61,11 @@ export function OrderTicket({ order, children, showMoney = true }: { order: Orde
           <Hand className="h-3 w-3" aria-hidden />
           {order.claimedBy ? (order.mine ? 'You are taking this' : `Taken by ${order.claimedBy.name}`) : order.alert ? <span className="font-medium text-amber-700 dark:text-amber-400">Nobody has taken this yet</span> : 'Not taken yet'}
           {order.preparedBy && ` · cooked by ${order.preparedBy.name}`}
+          {order.placedBy && ` · ordered via ${order.placedBy.name}`}
         </p>
         {showMoney && (
           <p className="text-xs text-muted-foreground">
-            {formatMoney(order.total, order.currency)} · {order.paymentMethod === 'ROOM_CHARGE' ? 'Charge to room' : 'Paid online'}
+            {formatMoney(order.total, order.currency)} · {PAID_HOW[order.paymentMethod] ?? order.paymentMethod}
           </p>
         )}
         {children && <div className="flex flex-wrap gap-2">{children}</div>}
@@ -75,7 +92,7 @@ export function CancelOrderDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Cancel order {order?.reference}?</DialogTitle>
-          <DialogDescription>Room {order?.roomNumber ?? '—'}. The guest sees the reason. This can’t be undone.</DialogDescription>
+          <DialogDescription>{order ? orderPlace(order) : ''}. The guest sees the reason. This can’t be undone.</DialogDescription>
         </DialogHeader>
         <form
           id="cancel-order"

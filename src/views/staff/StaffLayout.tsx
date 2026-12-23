@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { NavLink, Redirect } from '@/lib/nav';
 import { usePathname } from 'next/navigation';
-import { BarChart3, BedDouble, ClipboardList, ConciergeBell, LogOut, Play, Square, UserCircle, UtensilsCrossed } from 'lucide-react';
+import { BarChart3, BedDouble, ClipboardList, ConciergeBell, LogOut, Play, Square, UserCircle, UtensilsCrossed, Wine } from 'lucide-react';
 import { api, json } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { formatTime } from '@/lib/format';
@@ -22,6 +22,7 @@ import { StaffCtx, staffMeKey, type StaffContext, type StaffMe } from './context
 
 const TABS: { to: string; label: string; icon: typeof ClipboardList; duties: Duty[] }[] = [
   { to: '/staff/orders', label: 'Orders', icon: ClipboardList, duties: ['ROOM_SERVICE', 'KITCHEN', 'RECEPTION'] },
+  { to: '/staff/lounge', label: 'Lounge', icon: Wine, duties: ['HOST', 'RECEPTION', 'ROOM_SERVICE'] },
   { to: '/staff/desk', label: 'Front desk', icon: ConciergeBell, duties: ['RECEPTION'] },
   { to: '/staff/rooms', label: 'Rooms', icon: BedDouble, duties: ['RECEPTION', 'HOUSEKEEPING'] },
   { to: '/staff/menu', label: 'Menu', icon: UtensilsCrossed, duties: ['KITCHEN'] },
@@ -140,7 +141,7 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
       {!onShift && (
         <div className="border-b border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
           <p className="mx-auto max-w-[1400px] px-4 py-2.5 text-sm md:px-8">
-            You’re off shift. You can look around, but start your shift to take orders, check guests in or update rooms.
+            You’re off shift. You can look around, but start your shift to take orders, seat guests, check guests in or update rooms.
           </p>
         </div>
       )}

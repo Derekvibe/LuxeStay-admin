@@ -10,7 +10,7 @@ import type { Order, OrderStatus, Pagination, Shift } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { PageHeader } from '@/components/AdminLayout';
 import { OrderStatusBadge } from '@/components/StatusBadge';
-import { CancelOrderDialog, OrderTicket } from '@/components/OrderTicket';
+import { CancelOrderDialog, OrderTicket, orderPlace } from '@/components/OrderTicket';
 import { Pager } from '@/components/Pager';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -80,7 +80,7 @@ const Orders = () => {
   return (
     <>
       <PageHeader
-        title="Room service"
+        title="Orders"
         description={
           alerts
             ? `${alerts} ${alerts === 1 ? 'order has' : 'orders have'} waited too long without a waiter. Assign ${alerts === 1 ? 'it' : 'them'} to someone on shift.`
@@ -183,8 +183,11 @@ const Orders = () => {
                       <p className="text-xs text-muted-foreground">{formatDateTime(o.createdAt)}</p>
                     </TableCell>
                     <TableCell>
-                      <p>Room {o.roomNumber ?? '—'}</p>
-                      <Link href={`/bookings/${o.bookingId}`} className="text-xs text-muted-foreground hover:underline">
+                      <p>{orderPlace(o)}</p>
+                      <Link
+                        href={o.destination === 'TABLE' ? `/lounge/${o.reservationId}` : `/bookings/${o.bookingId}`}
+                        className="text-xs text-muted-foreground hover:underline"
+                      >
                         {o.guest?.name}
                       </Link>
                     </TableCell>
