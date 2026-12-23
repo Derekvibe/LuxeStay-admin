@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import type { BookingStatus, OrderStatus, PaymentState } from '@/lib/types';
+import type { BookingStatus, OrderStatus, PaymentState, ReservationStatus } from '@/lib/types';
 
 export type Tone = 'neutral' | 'info' | 'good' | 'warn' | 'bad';
 
@@ -64,6 +64,22 @@ export const PaymentStateBadge = ({ state }: { state: PaymentState }) => {
 
 export const OrderStatusBadge = ({ status }: { status: OrderStatus }) => {
   const [tone, label] = ORDER[status] ?? ['neutral', status];
+  return <Pill tone={tone}>{label}</Pill>;
+};
+
+const RESERVATION: Record<ReservationStatus, [Tone, string]> = {
+  REQUESTED: ['warn', 'Request'],
+  PENDING_PAYMENT: ['warn', 'Awaiting payment'],
+  CONFIRMED: ['info', 'Confirmed'],
+  SEATED: ['good', 'Seated'],
+  COMPLETED: ['neutral', 'Completed'],
+  NO_SHOW: ['bad', 'No-show'],
+  CANCELLED: ['bad', 'Cancelled'],
+  DECLINED: ['neutral', 'Declined'],
+};
+
+export const ReservationStatusBadge = ({ status }: { status: ReservationStatus }) => {
+  const [tone, label] = RESERVATION[status] ?? ['neutral', status];
   return <Pill tone={tone}>{label}</Pill>;
 };
 

@@ -22,7 +22,22 @@ const LABELS: Record<string, string> = {
   'payment.refund': 'Marked a payment refunded',
   'payment.test_succeeded': 'Test payment succeeded',
   'payment.test_failed': 'Test payment failed',
-  'order.create': 'Room-service order placed',
+  'order.create': 'Order placed by a guest',
+  'order.create_at_table': 'Took an order at a lounge table',
+  'reservation.create': 'New lounge reservation',
+  'reservation.create_by_staff': 'Added a lounge booking',
+  'reservation.walk_in': 'Seated a walk-in',
+  'reservation.approved': 'Approved a private hire request',
+  'reservation.confirmed': 'Confirmed a lounge reservation',
+  'reservation.declined': 'Declined a private hire request',
+  'reservation.seated': 'Seated a lounge party',
+  'reservation.completed': 'Closed a table bill',
+  'reservation.no_show': 'Marked a no-show',
+  'reservation.cancelled': 'Cancelled a lounge reservation',
+  'reservation.cancel': 'Guest cancelled a lounge reservation',
+  'lounge.space_create': 'Added a lounge space',
+  'lounge.space_update': 'Edited a lounge space',
+  'lounge.space_delete': 'Removed a lounge space',
   'order.claim': 'Took an order',
   'order.release': 'Handed an order back',
   'order.assign': 'Assigned an order',
@@ -60,9 +75,9 @@ export const activityLabel = (action: string) => LABELS[action] ?? action.replac
 export const activityTone = (action: string): 'bad' | 'warn' | 'good' | 'neutral' =>
   /failed|locked/.test(action)
     ? 'bad'
-    : /cancel|refund|reset_password|end_by_manager|delete/.test(action)
+    : /cancel|refund|reset_password|end_by_manager|delete|no_show|declined/.test(action)
       ? 'warn'
-      : /delivered|checked_in|checked_out|clean|record/.test(action)
+      : /delivered|checked_in|checked_out|clean|record|seated|walk_in|completed|approved/.test(action)
         ? 'good'
         : 'neutral';
 
@@ -72,7 +87,8 @@ export const ACTIVITY_GROUPS = [
   { value: 'shift.', label: 'Shifts' },
   { value: 'booking.', label: 'Bookings' },
   { value: 'payment.', label: 'Payments' },
-  { value: 'order.', label: 'Room service' },
+  { value: 'order.', label: 'Orders' },
+  { value: 'reservation.', label: 'Lounge' },
   { value: 'housekeeping.', label: 'Housekeeping' },
   { value: 'auth.', label: 'Sign-ins' },
   { value: 'user.', label: 'Accounts' },
@@ -85,7 +101,7 @@ export function activityDetail(meta: string | null): string {
   try {
     const m = JSON.parse(meta) as Record<string, unknown>;
     const parts: string[] = [];
-    for (const key of ['reference', 'number', 'name', 'amount', 'method', 'from', 'minutes', 'reason']) {
+    for (const key of ['reference', 'number', 'name', 'table', 'amount', 'method', 'from', 'minutes', 'reason']) {
       const v = m[key];
       if (v === undefined || v === null || v === '') continue;
       parts.push(key === 'number' ? `room ${v}` : key === 'from' ? `from ${String(v).toLowerCase().replace('_', ' ')}` : key === 'minutes' ? `${v} min` : String(v));

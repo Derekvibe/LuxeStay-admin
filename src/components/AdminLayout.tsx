@@ -21,6 +21,7 @@ import {
   UserRound,
   Users,
   UtensilsCrossed,
+  Wine,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -41,7 +42,8 @@ const groups: { label: string; items: NavItem[] }[] = [
       { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/front-desk', label: 'Front desk', icon: ConciergeBell },
       { to: '/bookings', label: 'Bookings', icon: CalendarCheck },
-      { to: '/orders', label: 'Room service', icon: ClipboardList },
+      { to: '/orders', label: 'Orders', icon: ClipboardList },
+      { to: '/lounge', label: 'Lounge', icon: Wine },
     ],
   },
   {
@@ -50,6 +52,7 @@ const groups: { label: string; items: NavItem[] }[] = [
       { to: '/team', label: 'Team', icon: Users },
       { to: '/rooms', label: 'Rooms', icon: BedDouble },
       { to: '/menu', label: 'Menu', icon: UtensilsCrossed },
+      { to: '/lounge-spaces', label: 'Lounge spaces', icon: Wine },
       { to: '/guests', label: 'Guests', icon: UserRound },
       { to: '/branches', label: 'Branch details', icon: Building2, managerOnly: true },
       { to: '/activity', label: 'Activity log', icon: Activity },

@@ -9,7 +9,7 @@ import { formatTime } from '@/lib/format';
 import { askForNotifications, chime, flashTitle, notificationsSupported, notify } from '@/lib/alerts';
 import type { Order, OrderStatus } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { CancelOrderDialog, OrderTicket } from '@/components/OrderTicket';
+import { CancelOrderDialog, OrderTicket, orderPlace } from '@/components/OrderTicket';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -55,7 +55,7 @@ const StaffOrders = () => {
       if (fresh.length) {
         chime();
         flashTitle(`🔔 ${fresh.length} new order${fresh.length > 1 ? 's' : ''}`);
-        notify('New room-service order', fresh.map((o) => `Room ${o.roomNumber ?? '—'}: ${o.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}`).join('\n'));
+        notify('New order', fresh.map((o) => `${orderPlace(o)}: ${o.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}`).join('\n'));
       }
     }
     seen.current = ids;
@@ -186,7 +186,7 @@ const StaffOrders = () => {
                   {done.data.map((o) => (
                     <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
                       <div>
-                        <p className="font-medium">Room {o.roomNumber ?? '—'} · {o.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}</p>
+                        <p className="font-medium">{orderPlace(o)} · {o.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}</p>
                         <p className="text-xs text-muted-foreground">
                           {o.preparedBy?.id === me.user.id ? 'You cooked it' : o.preparedBy ? `Cooked by ${o.preparedBy.name}` : ''}
                           {o.claimedBy?.id === me.user.id ? `${o.preparedBy ? ' · ' : ''}You delivered it` : ''}

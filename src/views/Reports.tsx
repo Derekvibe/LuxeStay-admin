@@ -56,6 +56,7 @@ const Reports = () => {
                   <TableHead className="text-right">Total collected</TableHead>
                   <TableHead className="text-right">Refunded</TableHead>
                   <TableHead className="text-right">Orders delivered</TableHead>
+                  <TableHead className="text-right">Lounge guests</TableHead>
                   <TableHead className="pr-5 text-right">Staff on duty</TableHead>
                 </TableRow>
               </TableHeader>
@@ -73,13 +74,20 @@ const Reports = () => {
                       <TableCell className="text-right tabular-nums">{r.nightsSold}</TableCell>
                       <TableCell className="text-right tabular-nums">{r.averageNightlyRate ? m(r.averageNightlyRate) : '—'}</TableCell>
                       <TableCell className="text-right tabular-nums">{m(r.collected.rooms)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{m(r.collected.dining)}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {m(r.collected.dining)}
+                        {r.collected.lounge > 0 && <p className="text-xs text-muted-foreground">{m(r.collected.lounge)} lounge</p>}
+                      </TableCell>
                       <TableCell className="text-right font-medium tabular-nums">{m(r.collected.total)}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {m(r.refunded)}
                         {r.refundsDue > 0 && <p className="text-xs font-medium text-amber-700 dark:text-amber-400">{r.refundsDue} to check</p>}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{r.ordersDelivered}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {r.lounge.guests}
+                        <p className="text-xs text-muted-foreground">{r.lounge.reservations} bookings{r.lounge.noShows ? ` · ${r.lounge.noShows} no-shows` : ''}</p>
+                      </TableCell>
                       <TableCell className="pr-5 text-right tabular-nums">{r.staffOnDuty} / {r.staff}</TableCell>
                     </TableRow>
                   );
