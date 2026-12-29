@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Mail,
   Menu,
   Palette,
   UserCircle,
@@ -28,6 +29,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useBranch } from '@/contexts/BranchContext';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { NotificationBell } from '@/components/NotificationBell';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
@@ -56,6 +58,7 @@ const groups: { label: string; items: NavItem[] }[] = [
       { to: '/guests', label: 'Guests', icon: UserRound },
       { to: '/branches', label: 'Branch details', icon: Building2, managerOnly: true },
       { to: '/activity', label: 'Activity log', icon: Activity },
+      { to: '/emails', label: 'Email log', icon: Mail },
     ],
   },
   {
@@ -210,7 +213,10 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           <p className="ml-auto hidden text-sm text-muted-foreground lg:block">
             {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
-          <ThemeToggle />
+          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+            <NotificationBell accountPath="/account" />
+            <ThemeToggle />
+          </div>
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 md:p-8">
           {children}

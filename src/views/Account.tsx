@@ -9,6 +9,7 @@ import { DUTY_LABELS, type User } from '@/lib/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { PasswordForm } from '@/components/PasswordForm';
+import { NotificationSettings } from '@/components/NotificationSettings';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -68,6 +69,7 @@ export function AccountPanel() {
           />
         </CardContent>
       </Card>
+      <NotificationSettings />
     </div>
   );
 }
