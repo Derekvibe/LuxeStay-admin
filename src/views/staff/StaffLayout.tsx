@@ -15,6 +15,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '@/hooks/use-toast';
 import { FullPageSpinner } from '@/components/AdminLayout';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { NotificationBell } from '@/components/NotificationBell';
 import { hours } from '@/components/team/shared';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -110,6 +111,7 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
                 <Play className="h-3.5 w-3.5" /> Start shift
               </Button>
             )}
+            <NotificationBell accountPath="/staff/account" />
             <ThemeToggle />
             <NavLink href="/staff/account" className="rounded-md p-1.5 text-muted-foreground hover:text-foreground" aria-label="Your account">
               <UserCircle className="h-5 w-5" />

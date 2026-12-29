@@ -549,3 +549,50 @@ export interface Country {
   /** We list its states; otherwise they're typed. */
   hasStates: boolean;
 }
+
+/* ---------- notifications and emails ---------- */
+
+export type NotificationCategory = 'bookings' | 'orders' | 'reservations' | 'alerts';
+
+export interface AppNotification {
+  id: string;
+  category: NotificationCategory;
+  kind: string;
+  title: string;
+  body: string;
+  /** Console path to open, e.g. "/bookings/abc". */
+  link: string | null;
+  entity: string | null;
+  entityId: string | null;
+  branchId: string | null;
+  read: boolean;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export type NotificationPrefs = Record<NotificationCategory, { email: boolean; inApp: boolean }>;
+
+export type EmailStatus = 'PENDING' | 'SENDING' | 'SENT' | 'FAILED' | 'SKIPPED';
+
+export interface EmailLogEntry {
+  id: string;
+  to: string;
+  subject: string;
+  kind: string;
+  entity: string | null;
+  entityId: string | null;
+  branchId: string | null;
+  status: EmailStatus;
+  attempts: number;
+  lastError: string | null;
+  sendAfter: string;
+  sentAt: string | null;
+  createdAt: string;
+}
+
+export interface EmailSetup {
+  provider: 'none' | 'log' | 'smtp';
+  from: string | null;
+  host: string | null;
+  sending: boolean;
+}
